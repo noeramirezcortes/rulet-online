@@ -24,7 +24,7 @@
 | **Web Audio sintetizado** | Sin archivos, sin licencias, sin peticiones; sonido inmediato | Tono sintético; requiere gesto del usuario |
 | **Render imperativo** | Sencillo de leer para 20 elementos | Reconstruye listas completas; fácil olvidar sincronizar un control |
 | **Ganador sorteado antes de animar** | La animación es solo presentación; el resultado es justo e inmediato | Hay que calcular el ángulo para que coincida con el puntero |
-| **`Math.random()`** | Suficiente para decisiones cotidianas | **No es criptográficamente seguro**; no usar para sorteos con valor económico |
+| **`crypto.getRandomValues` con muestreo por rechazo** | El ganador y el barajado usan el generador criptográfico del navegador, sin sesgo de módulo | Si el navegador no lo ofrece (muy antiguo) se usa `Math.random()` como respaldo. El confeti y la duración del giro siguen usando `Math.random()` porque son solo adorno |
 | **Sin tests ni build** | El proyecto nace como archivos estáticos | Deuda técnica: cualquier cambio se valida a mano |
 | **Límite de 20 opciones** | Mantiene las etiquetas legibles en pantalla | Listas largas quedan fuera; el límite es fijo |
 | **Historial de 12 (muestra 10)** | Margen para futuras ampliaciones sin cambiar el esquema | Se almacenan 2 entradas invisibles |
@@ -98,7 +98,7 @@
 | Inyección en atributos | Etiquetas usadas en `title` y `aria-label` mediante APIs del DOM; sin concatenación HTML |
 | Datos remotos | No existen; no hay `fetch` ni terceros |
 | Privacidad | Todo queda en `localStorage`; no hay analítica ni envío de datos |
-| `Math.random` | No criptográfico; aceptable para ocio, no para apuestas |
+| Aleatoriedad | El resultado usa `crypto.getRandomValues`; `Math.random` queda solo para efectos visuales. Aun así, la ruleta es un instrumento de ocio y no sustituye a un sorteo con valor económico regulado |
 | Manipulación de `localStorage` | El usuario puede editar los datos; se renderizan como texto y `loadState` valida longitudes, tipos y colores |
 | Dependencias | Ninguna; superficie de suministro nula |
 | CSP y cabeceras | **Activas** en `public/_headers`: `default-src 'none'`, scripts y estilos solo `'self'`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP y HSTS (documento 06 §3) |

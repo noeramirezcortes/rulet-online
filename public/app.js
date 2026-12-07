@@ -12,6 +12,29 @@
   const HEX = /^#[0-9a-f]{3,8}$/i;
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reduced = () => reducedQuery.matches;
+
+  /**
+   * Entero uniforme en [0, n) con el generador criptográfico del navegador.
+   * Descarta los valores que causarían sesgo de módulo (muestreo por rechazo),
+   * de modo que todas las opciones tienen exactamente la misma probabilidad.
+   * Solo el sorteo y el barajado usan esto; los adornos visuales (confeti,
+   * duración del giro) siguen usando Math.random porque no afectan al resultado.
+   */
+  function secureInt(n) {
+    const cryptoApi = window.crypto || window.msCrypto;
+    if (!cryptoApi || !cryptoApi.getRandomValues) {
+      return Math.floor(Math.random() * n); // Solo navegadores muy antiguos.
+    }
+    const limit = Math.floor(0x100000000 / n) * n;
+    const buffer = new Uint32Array(1);
+    let value;
+    do {
+      cryptoApi.getRandomValues(buffer);
+      value = buffer[0];
+    } while (value >= limit);
+    return value % n;
+  }
+
   const FONT = '"Manrope", "Segoe UI", system-ui, sans-serif';
 
   /* ============================ Idiomas ============================ */
@@ -648,7 +671,7 @@
 
     const n = options.length;
     const segment = TAU / n;
-    const winner = Math.floor(Math.random() * n);
+    const winner = secureInt(n);
     const jitter = (Math.random() - 0.5) * segment * 0.44;
     const target = -Math.PI / 2 - (winner + 0.5) * segment - jitter;
     const turns = reduced() ? 2 : 5 + Math.floor(Math.random() * 3);
@@ -809,7 +832,7 @@
   function shuffleOptions() {
     if (spinning || options.length < 2) return;
     for (let i = options.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = secureInt(i + 1);
       [options[i], options[j]] = [options[j], options[i]];
     }
     renderOptions();
